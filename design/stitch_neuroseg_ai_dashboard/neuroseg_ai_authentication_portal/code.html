@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NeuroSeg AI | Authentication Portal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Outfit:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        
+        .glass-card {
+            background: rgba(27, 32, 35, 0.6);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(76, 214, 251, 0.2);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .glow-button {
+            background: linear-gradient(135deg, #4cd6fb 0%, #6001d1 100%);
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(76, 214, 251, 0.3);
+        }
+
+        .glow-button:hover {
+            box-shadow: 0 0 25px rgba(76, 214, 251, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .input-focus-glow:focus-within {
+            border-color: #4cd6fb;
+            box-shadow: 0 0 10px rgba(76, 214, 251, 0.2);
+        }
+
+        .drifting-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 1;
+            opacity: 0.4;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(10vw, 15vh) scale(1.1); }
+            66% { transform: translate(-5vw, 20vh) scale(0.9); }
+        }
+
+        .orb-cyan { background: #4cd6fb; width: 400px; height: 400px; top: 10%; left: 15%; animation-delay: 0s; }
+        .orb-purple { background: #6001d1; width: 500px; height: 500px; bottom: 10%; right: 10%; animation-delay: -5s; }
+        .orb-blue { background: #004e5f; width: 350px; height: 350px; top: 50%; left: 50%; animation-delay: -10s; }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-bright": "#343a3c",
+                        "surface-container": "#1b2023",
+                        "on-secondary-container": "#c9aeff",
+                        "on-primary-fixed-variant": "#004e5f",
+                        "background": "#0e1416",
+                        "error": "#ffb4ab",
+                        "surface-dim": "#0e1416",
+                        "on-secondary-fixed": "#25005a",
+                        "inverse-surface": "#dee3e6",
+                        "on-secondary": "#3f008e",
+                        "secondary-fixed-dim": "#d2bbff",
+                        "on-surface": "#dee3e6",
+                        "on-surface-variant": "#bcc9ce",
+                        "surface-container-lowest": "#090f11",
+                        "inverse-on-surface": "#2b3134",
+                        "surface-tint": "#4cd6fb",
+                        "primary-container": "#00b4d8",
+                        "outline-variant": "#3d494d",
+                        "surface": "#0e1416",
+                        "on-tertiary": "#003824",
+                        "secondary-fixed": "#eaddff",
+                        "on-primary-fixed": "#001f27",
+                        "error-container": "#93000a",
+                        "on-error-container": "#ffdad6",
+                        "surface-variant": "#303638",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "secondary-container": "#6001d1",
+                        "on-primary": "#003642",
+                        "on-tertiary-fixed": "#002113",
+                        "inverse-primary": "#00677d",
+                        "tertiary": "#4edea3",
+                        "secondary": "#d2bbff",
+                        "primary-fixed-dim": "#4cd6fb",
+                        "surface-container-low": "#171c1f",
+                        "tertiary-fixed": "#6ffbbe",
+                        "tertiary-container": "#19bc84",
+                        "on-background": "#dee3e6",
+                        "outline": "#869398",
+                        "on-primary-container": "#00414f",
+                        "on-secondary-fixed-variant": "#5a00c6",
+                        "surface-container-high": "#252b2d",
+                        "on-error": "#690005",
+                        "primary": "#4cd6fb",
+                        "on-tertiary-container": "#00442d",
+                        "surface-container-highest": "#303638",
+                        "primary-fixed": "#b3ebff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "title-md": ["Outfit"],
+                        "body-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Outfit"],
+                        "display-lg": ["Outfit"],
+                        "label-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "title-md": ["18px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                        "body-lg": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "body-md": ["14px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                        "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "0.02em", "fontWeight": "700"}],
+                        "label-sm": ["12px", {"lineHeight": "1.2", "letterSpacing": "0.08em", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md overflow-hidden min-h-screen flex items-center justify-center">
+<!-- Global Animated Background -->
+<div class="fixed inset-0 z-0">
+<!-- STITCH_SHADER_START:ANIMATION_2 class="absolute inset-0 w-full h-full opacity-60" -->
+<div class="absolute inset-0 w-full h-full opacity-60" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_2" style="display:block;width:100%;height:100%"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_2');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+varying vec2 v_texCoord;
+uniform float u_time;
+uniform vec2 u_resolution;
+
+void main() {
+    vec2 uv = v_texCoord;
+    
+    // Create soft drifting orbs
+    vec3 color = vec3(0.031, 0.047, 0.102); // Base #080C1A
+    
+    // Cyan Orb
+    vec2 p1 = vec2(0.3 + 0.1 * cos(u_time * 0.4), 0.4 + 0.1 * sin(u_time * 0.5));
+    float d1 = length(uv - p1);
+    color += vec3(0.0, 0.706, 0.847) * (0.15 / (d1 + 0.4)) * 0.4;
+    
+    // Purple Orb
+    vec2 p2 = vec2(0.7 + 0.1 * sin(u_time * 0.3), 0.6 + 0.1 * cos(u_time * 0.4));
+    float d2 = length(uv - p2);
+    color += vec3(0.486, 0.227, 0.929) * (0.15 / (d2 + 0.4)) * 0.4;
+    
+    // Blue Orb
+    vec2 p3 = vec2(0.5 + 0.15 * cos(u_time * 0.2), 0.3 + 0.15 * sin(u_time * 0.3));
+    float d3 = length(uv - p3);
+    color += vec3(0.1, 0.3, 0.8) * (0.1 / (d3 + 0.5)) * 0.3;
+
+    gl_FragColor = vec4(color, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_2 -->
+<!-- Drifting Orbs for Atmospheric Depth -->
+<div class="drifting-orb orb-cyan"></div>
+<div class="drifting-orb orb-purple"></div>
+<div class="drifting-orb orb-blue"></div>
+</div>
+<!-- Login Container -->
+<main class="relative z-10 w-full max-w-[460px] px-6">
+<div class="glass-card rounded-xl p-8 md:p-10 border border-white/10 flex flex-col items-center">
+<!-- Logo Lockup -->
+<div class="flex items-center gap-3 mb-8">
+<span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">psychology</span>
+<h1 class="font-headline-lg text-headline-lg tracking-tight">
+<span class="text-white">NeuroSeg</span> <span class="text-primary">AI</span>
+</h1>
+</div>
+<!-- Header Text -->
+<div class="text-center mb-10">
+<h2 class="font-title-md text-title-md text-on-surface mb-1">System Authentication</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Authorized Medical Personnel Only</p>
+</div>
+<!-- Login Form -->
+<form class="w-full space-y-6" onsubmit="return false;">
+<!-- Role Selector -->
+<div class="space-y-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant ml-1">ASSIGNED CLINICAL ROLE</label>
+<div class="relative">
+<select class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface rounded-lg py-3.5 px-4 appearance-none focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all cursor-pointer">
+<option>Neurosurgeon</option>
+<option>Radiologist</option>
+<option>Research Fellow</option>
+<option>System Administrator</option>
+</select>
+<div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
+<span class="material-symbols-outlined text-on-surface-variant">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Username Field -->
+<div class="space-y-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant ml-1">IDENTIFICATION (EMAIL/UID)</label>
+<div class="relative input-focus-glow rounded-lg">
+<div class="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant">
+<span class="material-symbols-outlined text-lg">person</span>
+</div>
+<input class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface rounded-lg py-3.5 pl-11 pr-4 focus:outline-none focus:ring-0 placeholder:text-surface-bright transition-all" placeholder="e.g. j.smith@med.inst" type="text"/>
+</div>
+</div>
+<!-- Password Field -->
+<div class="space-y-2">
+<label class="font-label-sm text-label-sm text-on-surface-variant ml-1">SECURE ACCESS KEY</label>
+<div class="relative input-focus-glow rounded-lg">
+<div class="absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant">
+<span class="material-symbols-outlined text-lg">lock</span>
+</div>
+<input class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface rounded-lg py-3.5 pl-11 pr-12 focus:outline-none focus:ring-0 placeholder:text-surface-bright transition-all" id="password-input" placeholder="••••••••••••" type="password"/>
+<button class="absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary transition-colors" onclick="togglePassword()" type="button">
+<span class="material-symbols-outlined text-lg" id="password-toggle-icon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Action Button -->
+<button class="glow-button w-full py-4 rounded-lg text-black font-title-md text-title-md flex items-center justify-center gap-3 mt-4 active:scale-95 transition-transform">
+<span>Authenticate &amp; Initialize System</span>
+<span class="material-symbols-outlined">bolt</span>
+</button>
+</form>
+<!-- Forgot Link -->
+<div class="mt-6">
+<a class="text-primary/70 hover:text-primary font-label-sm text-label-sm transition-colors border-b border-transparent hover:border-primary/30" href="#">Reset Access Credentials?</a>
+</div>
+<!-- Footer Meta -->
+<div class="mt-12 pt-6 border-t border-white/5 w-full text-center">
+<p class="font-label-sm text-[10px] text-on-surface-variant/40 tracking-wider uppercase">
+                    NeuroSeg AI v2.0 — Powered by U-Net Deep Learning Engine
+                </p>
+<div class="flex justify-center gap-4 mt-3 opacity-30 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-500">
+<span class="material-symbols-outlined text-sm">security</span>
+<span class="material-symbols-outlined text-sm">verified_user</span>
+<span class="material-symbols-outlined text-sm">monitor_heart</span>
+</div>
+</div>
+</div>
+<!-- Legal Bottom -->
+<div class="mt-8 flex justify-between px-2">
+<span class="font-label-sm text-[10px] text-on-surface-variant/30">SLA AGREEMENT V4.2</span>
+<span class="font-label-sm text-[10px] text-on-surface-variant/30">ENCRYPTION: AES-256</span>
+</div>
+</main>
+<script>
+        function togglePassword() {
+            const input = document.getElementById('password-input');
+            const icon = document.getElementById('password-toggle-icon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.textContent = 'visibility_off';
+            } else {
+                input.type = 'password';
+                icon.textContent = 'visibility';
+            }
+        }
+
+        // Add subtle interaction logic for the button pulse effect
+        const btn = document.querySelector('.glow-button');
+        btn.addEventListener('mousemove', (e) => {
+            const rect = btn.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            btn.style.setProperty('--mouse-x', `${x}px`);
+            btn.style.setProperty('--mouse-y', `${y}px`);
+        });
+    </script>
+</body></html>

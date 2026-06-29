@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>NeuroSeg AI - AI Segmentation Engine</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Inter:wght@400;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Outfit:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glow-primary {
+            box-shadow: 0 0 20px rgba(76,214,251,0.2);
+        }
+        .glass-panel {
+            background: rgba(27, 32, 35, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: #4cd6fb;
+            position: absolute;
+            top: 0;
+            left: 0;
+            box-shadow: 0 0 15px #4cd6fb;
+            animation: scan 3s linear infinite;
+            z-index: 10;
+            opacity: 0.5;
+        }
+        @keyframes scan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+        .triple-spinner div {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            animation: spin var(--duration) linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "surface-bright": "#343a3c",
+                      "surface-container": "#1b2023",
+                      "on-secondary-container": "#c9aeff",
+                      "on-primary-fixed-variant": "#004e5f",
+                      "background": "#0e1416",
+                      "error": "#ffb4ab",
+                      "surface-dim": "#0e1416",
+                      "on-secondary-fixed": "#25005a",
+                      "inverse-surface": "#dee3e6",
+                      "on-secondary": "#3f008e",
+                      "secondary-fixed-dim": "#d2bbff",
+                      "on-surface": "#dee3e6",
+                      "on-surface-variant": "#bcc9ce",
+                      "surface-container-lowest": "#090f11",
+                      "inverse-on-surface": "#2b3134",
+                      "surface-tint": "#4cd6fb",
+                      "primary-container": "#00b4d8",
+                      "outline-variant": "#3d494d",
+                      "surface": "#0e1416",
+                      "on-tertiary": "#003824",
+                      "secondary-fixed": "#eaddff",
+                      "on-primary-fixed": "#001f27",
+                      "error-container": "#93000a",
+                      "on-error-container": "#ffdad6",
+                      "surface-variant": "#303638",
+                      "on-tertiary-fixed-variant": "#005236",
+                      "tertiary-fixed-dim": "#4edea3",
+                      "secondary-container": "#6001d1",
+                      "on-primary": "#003642",
+                      "on-tertiary-fixed": "#002113",
+                      "inverse-primary": "#00677d",
+                      "tertiary": "#4edea3",
+                      "secondary": "#d2bbff",
+                      "primary-fixed-dim": "#4cd6fb",
+                      "surface-container-low": "#171c1f",
+                      "tertiary-fixed": "#6ffbbe",
+                      "tertiary-container": "#19bc84",
+                      "on-background": "#dee3e6",
+                      "outline": "#869398",
+                      "on-primary-container": "#00414f",
+                      "on-secondary-fixed-variant": "#5a00c6",
+                      "surface-container-high": "#252b2d",
+                      "on-error": "#690005",
+                      "primary": "#4cd6fb",
+                      "on-tertiary-container": "#00442d",
+                      "surface-container-highest": "#303638",
+                      "primary-fixed": "#b3ebff"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "sidebar-width": "280px",
+                      "section-padding": "2rem",
+                      "grid-unit": "4px",
+                      "container-gap": "1.5rem"
+              },
+              "fontFamily": {
+                      "title-md": ["Outfit"],
+                      "body-lg": ["Inter"],
+                      "body-md": ["Inter"],
+                      "headline-lg": ["Outfit"],
+                      "display-lg": ["Outfit"],
+                      "headline-lg-mobile": ["Outfit"],
+                      "label-sm": ["Inter"]
+              },
+              "fontSize": {
+                      "title-md": ["18px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "600"}],
+                      "body-lg": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                      "body-md": ["14px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                      "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                      "display-lg": ["48px", {"lineHeight": "1.1", "letterSpacing": "0.02em", "fontWeight": "700"}],
+                      "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                      "label-sm": ["12px", {"lineHeight": "1.2", "letterSpacing": "0.08em", "fontWeight": "600"}]
+              }
+            }
+          }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md overflow-x-hidden">
+<!-- SIDEBAR NAVIGATION -->
+<aside class="fixed left-0 top-0 h-full w-sidebar-width bg-surface-container/60 backdrop-blur-xl border-r border-white/10 shadow-[0_0_20px_rgba(76,214,251,0.1)] flex flex-col h-full py-6 z-50">
+<div class="px-6 mb-10">
+<h1 class="font-headline-lg text-headline-lg font-bold text-primary">NeuroSeg AI</h1>
+<div class="flex items-center gap-3 mt-4">
+<div class="w-10 h-10 rounded-lg overflow-hidden border border-primary/20">
+<img alt="Neurosurgeon profile avatar" class="w-full h-full object-cover" data-alt="A professional headshot of a neurosurgeon in clinical attire, captured in a high-tech medical environment with soft cyan backlighting. The aesthetic is clean and modern, with a clinical precision that suggests expert medical intelligence and authority within a digital health platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAofw7C9jB1Qzg3b1EQYbIkIs1nRnZAK-pD8hz7APal90bJme2UIyY02JM5qX2GF7L8meC32Ah3hDPwcBBQHbA3WQUulJogOl3B3HtO2-u_Qylt-tDyNWQWgd3q06fs_zLzhAXLvqZxkgn_Bz3qI7DycxPE7Kazh_KIdPK2p_am2-YwdDkw0yOMkAgibur3kGDhA3dGgi9UiKFNcohczrN9SdsX2741uxl03xqlZHDazMjzc9V2JyO8LPR0s5kwP1xq7gR92gJB0ZvY"/>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface">Dr. Elena Vance</p>
+<p class="text-[10px] uppercase tracking-widest text-primary font-bold">U-Net Model Active</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-bright/50 hover:text-primary transition-all duration-300" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-sm text-label-sm">Command Center</span>
+</a>
+<!-- Active Tab: AI Segmentation Engine -->
+<a class="flex items-center gap-3 px-4 py-3 text-primary border-l-4 border-primary bg-primary/5 active:scale-[0.98] transition-all duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">psychology</span>
+<span class="font-label-sm text-label-sm">AI Segmentation Engine</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-bright/50 hover:text-primary transition-all duration-300" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="font-label-sm text-label-sm">Training Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-bright/50 hover:text-primary transition-all duration-300" href="#">
+<span class="material-symbols-outlined">science</span>
+<span class="font-label-sm text-label-sm">Model Performance Lab</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-bright/50 hover:text-primary transition-all duration-300" href="#">
+<span class="material-symbols-outlined">visibility</span>
+<span class="font-label-sm text-label-sm">Research Insights</span>
+</a>
+</nav>
+<div class="px-4 mt-auto">
+<button class="w-full py-4 bg-primary text-on-primary font-bold rounded-lg flex items-center justify-center gap-2 glow-primary active:scale-95 transition-transform">
+<span class="material-symbols-outlined">add_circle</span>
+<span class="font-label-sm text-label-sm uppercase">Start Segmentation</span>
+</button>
+</div>
+</aside>
+<!-- TOP APP BAR -->
+<header class="fixed top-0 left-sidebar-width right-0 h-16 bg-surface-dim/40 backdrop-blur-md border-b border-white/10 flex justify-between items-center px-container-gap z-40">
+<div class="flex items-center gap-4">
+<span class="font-title-md text-title-md font-semibold text-on-surface">Analyze New Case</span>
+<span class="h-4 w-px bg-white/10"></span>
+<span class="text-on-surface-variant font-label-sm text-label-sm">System Status: <span class="text-tertiary">Operational</span></span>
+</div>
+<div class="flex items-center gap-6">
+<div class="relative hidden lg:block">
+<input class="bg-surface-container-lowest border border-white/10 rounded-full py-2 px-10 text-sm focus:outline-none focus:border-primary focus:glow-primary w-64 transition-all" placeholder="Search Patient Records..." type="text"/>
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-lg">search</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-primary transition-colors active:scale-95"><span class="material-symbols-outlined">notifications</span></button>
+<button class="text-on-surface-variant hover:text-primary transition-colors active:scale-95"><span class="material-symbols-outlined">settings</span></button>
+<button class="bg-primary-container text-on-primary-container px-4 py-2 rounded-lg font-bold text-sm hover:opacity-90 active:scale-95 transition-all">Execute Analysis</button>
+</div>
+</div>
+</header>
+<!-- MAIN CANVAS -->
+<main class="ml-sidebar-width pt-24 pb-12 px-container-gap min-h-screen">
+<!-- HEADER SECTION -->
+<section class="mb-10">
+<h2 class="font-headline-lg text-headline-lg text-on-surface">AI Segmentation Engine</h2>
+<p class="text-on-surface-variant font-body-lg text-body-lg mt-2">Run high-precision U-Net inference on MRI scans</p>
+</section>
+<div class="grid grid-cols-12 gap-6">
+<!-- UPLOAD ZONE (Left Column) -->
+<div class="col-span-12 lg:col-span-5 space-y-6">
+<div class="glass-panel p-8 rounded-xl border-dashed border-2 border-primary/40 flex flex-col items-center justify-center min-h-[400px] text-center hover:border-primary/80 transition-colors group cursor-pointer">
+<div class="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-4xl text-primary">cloud_upload</span>
+</div>
+<h3 class="font-title-md text-title-md text-on-surface mb-2">Upload Diagnostic Scan</h3>
+<p class="text-on-surface-variant mb-8 max-w-xs">Drop DICOM or NIfTI files here to begin neural processing</p>
+<button class="bg-surface-bright text-primary border border-primary/30 px-8 py-3 rounded-lg font-bold hover:bg-primary/10 transition-all active:scale-95">Browse Files</button>
+</div>
+<div class="glass-panel p-6 rounded-xl">
+<div class="flex items-center justify-center gap-3 mb-6">
+<div class="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">Processing Queue</p>
+</div>
+<div class="space-y-4">
+<div class="flex justify-between items-center p-3 bg-surface-container-low rounded-lg border border-white/5">
+<span class="text-sm font-semibold">MRI_BRAIN_T2_001.nii</span>
+<span class="text-xs text-primary bg-primary/10 px-2 py-1 rounded">READY</span>
+</div>
+<div class="flex justify-between items-center p-3 bg-surface-container-low/50 rounded-lg border border-white/5 opacity-50">
+<span class="text-sm">CT_CHEST_042.dicom</span>
+<span class="text-xs text-on-surface-variant">QUEUED</span>
+</div>
+</div>
+</div>
+</div>
+<!-- PREVIEW & CONTROLS (Right Column) -->
+<div class="col-span-12 lg:col-span-7 space-y-6">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- MRI Preview Frame -->
+<div class="glass-panel rounded-xl overflow-hidden relative group aspect-square md:aspect-auto h-full min-h-[400px]">
+<div class="scanline"></div>
+<div class="absolute inset-0 bg-black/40 z-0"></div>
+<img alt="MRI brain scan slice" class="w-full h-full object-cover grayscale brightness-75" data-alt="A highly detailed axial MRI brain scan showing neural structures in grayscale. The image is presented within a clinical software interface with a translucent digital scanline effect. The lighting is moody and dark, emphasizing the intricate biological textures and clinical diagnostic focus typical of advanced medical imaging systems." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDnRwzasana22wKL5Jx7i2Vnjq06PHydNsraFiuqjRRZBgol0404DggItzsdKC7vhoD7tAXpstmturufq9zAP0PfXqU9_XjCkFuIlFMdtBqZT_jtx8IYBhCXhnDNiqYVR7W-5mqCTw3w8nOUKFpZaHV6E2jya9bBpTeGQZ4SqgEp6XXlnyJbYK_mZiWSErCP8xNVO32Fk0W1gY-WDWMy2HuoGfY7oEdf-pws2BXO9RuVZHmNpU1Mv0saQuY6DjuPPgblxNYHOVIuGD4"/>
+<div class="absolute top-4 left-4 flex gap-2">
+<span class="bg-black/60 backdrop-blur-md px-3 py-1 rounded-full text-[10px] border border-white/20">AXIAL SLICE 124</span>
+<span class="bg-primary/80 text-on-primary px-3 py-1 rounded-full text-[10px] font-bold">PREVIEWING</span>
+</div>
+</div>
+<!-- Analysis Parameters -->
+<div class="flex flex-col gap-6">
+<div class="glass-panel p-6 rounded-xl flex-1">
+<h4 class="font-title-md text-title-md mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">tune</span>
+                                Parameters
+                            </h4>
+<div class="space-y-8">
+<div class="space-y-4">
+<div class="flex justify-between items-end">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase">Alpha Blending</label>
+<span class="text-primary font-bold text-lg" id="alpha-val">0.50</span>
+</div>
+<input class="w-full h-1 bg-surface-bright rounded-lg appearance-none cursor-pointer accent-primary" max="1" min="0" oninput="document.getElementById('alpha-val').innerText = parseFloat(this.value).toFixed(2)" step="0.01" type="range" value="0.5"/>
+</div>
+<div class="p-4 bg-surface-container-lowest rounded-lg border border-white/5 space-y-2">
+<div class="flex justify-between">
+<span class="text-xs text-on-surface-variant">Architecture:</span>
+<span class="text-xs font-bold">U-Net v4.2</span>
+</div>
+<div class="flex justify-between">
+<span class="text-xs text-on-surface-variant">Backend:</span>
+<span class="text-xs font-bold">PyTorch / CUDA</span>
+</div>
+<div class="flex justify-between">
+<span class="text-xs text-on-surface-variant">Conf. Threshold:</span>
+<span class="text-xs font-bold text-tertiary">98.4%</span>
+</div>
+</div>
+</div>
+</div>
+<button class="w-full py-6 bg-primary text-on-primary rounded-xl font-bold text-lg flex items-center justify-center gap-3 glow-primary active:scale-95 transition-all" onclick="toggleLoading()">
+<span class="material-symbols-outlined">rocket_launch</span>
+                            Initialize AI Segmentation
+                        </button>
+</div>
+</div>
+</div>
+<!-- LOADING STATE (Hidden by default) -->
+<div class="hidden fixed inset-0 z-[60] bg-background/90 backdrop-blur-md flex flex-col items-center justify-center" id="loading-state">
+<div class="relative w-48 h-48 triple-spinner">
+<div style="--duration: 1.5s; width: 100%; height: 100%; border-top-color: #4cd6fb;"></div>
+<div style="--duration: 2s; width: 75%; height: 75%; top: 12.5%; left: 12.5%; border-top-color: #6001d1;"></div>
+<div style="--duration: 2.5s; width: 50%; height: 50%; top: 25%; left: 25%; border-top-color: #ffb4ab;"></div>
+</div>
+<div class="mt-12 text-center">
+<h3 class="font-headline-lg text-headline-lg text-on-surface animate-pulse">Neural Network Processing...</h3>
+<p class="text-on-surface-variant mt-2">Correlating voxel density and gradient signatures</p>
+</div>
+</div>
+<!-- RESULTS STATE (Hidden by default) -->
+<div class="hidden col-span-12 space-y-8 mt-12 border-t border-white/10 pt-12 animate-in fade-in slide-in-from-bottom-10 duration-700" id="results-state">
+<!-- Diagnosis Banner -->
+<div class="w-full p-6 rounded-xl bg-gradient-to-r from-error-container/40 to-transparent border border-error/30 flex items-center justify-between">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-error rounded-full flex items-center justify-center text-on-error">
+<span class="material-symbols-outlined text-3xl">warning</span>
+</div>
+<div>
+<h4 class="font-title-md text-title-md text-error">Anomalous Growth Detected</h4>
+<p class="text-on-surface-variant">Classified as suspected Glioma (Type II) with 94.2% confidence.</p>
+</div>
+</div>
+<div class="text-right">
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase">Est. Volume</p>
+<p class="text-2xl font-bold">14.2 cm³</p>
+</div>
+</div>
+<!-- 3-Column Image Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Original -->
+<div class="glass-panel rounded-xl overflow-hidden relative aspect-square">
+<img alt="Original MRI" class="w-full h-full object-cover grayscale" data-alt="Close-up axial MRI of a human brain, high resolution, clinical diagnostic style, black and white grayscale, showing clean neurological structures without overlay." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBeClPww5YA35vTT8h_X5ipbCqwBWOZ7UWE594Fdapw2E13aQ7qxGNg4A7pFq9cCQKFN4wx9u2r9jwBH3MFlXXuz-jz-dLTtvD8J6tbHbDnezAM-Y0VKTWwzpcqQmCTzk2dwm1UxYvfBWEB9vANFJ9NUVmS9HYUgiPxGf2DZ89yL5XwF9yaHm_MHadpHm4JxEMOHtWvVMPGTyBWOBOHyAh25B0QG7NmSjH179esI-mKyai0sQSkSmCi4dN_z5vYfwc5DfiFlB1yUSsk"/>
+<span class="absolute top-4 left-4 bg-surface-container/80 px-3 py-1 rounded text-[10px] font-bold tracking-wider">ORIGINAL MRI</span>
+</div>
+<!-- Predicted Mask -->
+<div class="glass-panel rounded-xl overflow-hidden relative aspect-square bg-black">
+<div class="absolute inset-0 flex items-center justify-center">
+<div class="w-32 h-32 bg-primary/40 rounded-full blur-3xl animate-pulse"></div>
+<div class="w-24 h-16 bg-primary/60 rounded-[40%] blur-xl transform rotate-45"></div>
+</div>
+<span class="absolute top-4 left-4 bg-primary text-on-primary px-3 py-1 rounded text-[10px] font-bold tracking-wider">PREDICTED TUMOR MASK</span>
+</div>
+<!-- Overlay Result -->
+<div class="glass-panel rounded-xl overflow-hidden relative aspect-square">
+<div class="absolute inset-0 z-10 bg-primary/20 mix-blend-screen pointer-events-none"></div>
+<img alt="Overlay Result" class="w-full h-full object-cover grayscale brightness-125" data-alt="Axial brain MRI with a vibrant glowing cyan segmentation mask highlighting a specific region of interest. The style is futuristic and clinical, with the AI-detected area appearing as a luminous neon highlight over the traditional grayscale scan." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBJMfFEjG4v3TKyY3lPJOkaihXz9pASmhgrM6WgP10KelHs4_93FKudqMM0--iOHuGIn34Qkgys7cK2MMeuqWmVJSHzeDqT_3ZpZuqYUCKvpH8MBQmo9MfIfG1EYTTFgDhq5k6WlI_orORcMwwzmCviR1bhu7MIif30HC71mrxoSonX1Z7r4cRGjLUJzyLBL1mwV_y5joA9ujeGacNqVxD9O7rxXZw9ASFTAN2VgICkMyEtLFBwPSmkWzX_eS4ezZSvIoLH9ds3PWA9"/>
+<span class="absolute top-4 left-4 bg-tertiary text-on-tertiary px-3 py-1 rounded text-[10px] font-bold tracking-wider">OVERLAY RESULT</span>
+</div>
+</div>
+<!-- Export Bar -->
+<div class="glass-panel p-6 rounded-xl flex flex-col md:flex-row items-center justify-between gap-6">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-4xl text-on-surface-variant">description</span>
+<div>
+<p class="font-title-md text-title-md">Clinical Segmentation Report</p>
+<p class="text-xs text-on-surface-variant">PDF, 4.2MB • Generated 2m ago</p>
+</div>
+</div>
+<div class="flex gap-4 w-full md:w-auto">
+<button class="flex-1 md:flex-none border border-white/10 px-6 py-3 rounded-lg hover:bg-surface-bright transition-all" onclick="resetEngine()">Analyze Another Scan</button>
+<button class="flex-1 md:flex-none bg-surface-bright text-on-surface border border-primary/40 px-6 py-3 rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-primary/10 transition-all">
+<span class="material-symbols-outlined">picture_as_pdf</span>
+                            Download PDF Report
+                        </button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<script>
+        function toggleLoading() {
+            const loading = document.getElementById('loading-state');
+            const results = document.getElementById('results-state');
+            
+            loading.classList.remove('hidden');
+            
+            setTimeout(() => {
+                loading.classList.add('hidden');
+                results.classList.remove('hidden');
+                window.scrollTo({
+                    top: results.offsetTop - 100,
+                    behavior: 'smooth'
+                });
+            }, 3500);
+        }
+
+        function resetEngine() {
+            document.getElementById('results-state').classList.add('hidden');
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+    </script>
+</body></html>

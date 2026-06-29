@@ -1,0 +1,29 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Large model files (use Git LFS or download separately)
+*.pth
+*.h5
+*.onnx
+
+# Database files
+*.db
+
+# IDE
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Exports (generated reports)
+exports/*.pdf
+exports/db.json
